@@ -1,57 +1,45 @@
-# Beverage Distribution Operations Platform
+# Beverage Distribution Operations & Automated Lead Intelligence Platform
 
-An operations-focused application for beverage distribution teams. It brings lead management, customer records, order tracking, payment records, delivery planning, and follow-up workflows into one workspace.
+A full-stack B2B beverage distribution, order orchestration, and automated lead-sourcing engine built to eliminate manual prospecting and streamline high-volume wholesale operations. 
 
-## Product workflows
+By pairing an automated **Playwright** web-scraping pipeline with a centralized **Next.js 14**, **TypeScript**, and **PostgreSQL** operational hub, this platform bridges the gap between raw local market discovery (Google Maps, business directories) and end-to-end revenue execution—covering lead validation, CRM pipelines, carton order fulfillment, receivables tracking, delivery routing, and WhatsApp-assisted customer retention.
 
-- Lead capture, import, validation, and prospect management
-- Customer records and relationship history
-- Order creation and order-status tracking
-- Payment recording and outstanding-payment visibility
-- Delivery planning and route-oriented workflows
-- Follow-up scheduling and operational reminders
-- Basic operational analytics
-- WhatsApp-assisted communication workflows
+---
 
-Communication automation should be used with appropriate customer consent and in line with WhatsApp policies. The application is not intended for unsolicited bulk messaging.
+## Engineering Highlights & System Design
 
-## Technology
+- **Resilient Browser Automation & Data Extraction (`Playwright`)**: Engineered headless Chromium scraping workers capable of navigating dynamic DOM structures, handling infinite scroll/pagination, and extracting structured B2B outlet metadata (business names, categories, phone numbers, and geolocation details) from Google Maps and online business directories.
+- **Data Integrity & Ingestion Pipeline (`Zod` + `Prisma`)**: Built strict runtime schema validation and deduplication logic to normalize phone formats, sanitize scraped records, and prevent dirty data from entering the PostgreSQL database.
+- **End-to-End Commercial Operations Engine**: Designed a relational data model supporting multi-stage lead conversion, outlet relationship tracking (gyms, lounges, event planners, retail), carton inventory allocation, partial/full payment reconciliation, and route-based delivery planning.
+- **Event-Driven Follow-Up & Retention Workflows**: Implemented scheduled cron jobs and WhatsApp Web integration to automate restock reminders, order confirmations, and overdue invoice nudges based on customer purchasing cadence.
+- **Production-Ready Security Posture**: Enforced fail-closed cron endpoint authorization, strict environment isolation for persistent browser/WhatsApp sessions, input validation across all API boundaries, and rate limiting.
 
-- Next.js 14 and React
-- TypeScript
-- PostgreSQL and Prisma
-- Zod
-- Playwright
-- Scheduled jobs
-- WhatsApp Web integration
+---
 
-## Local development
+## Core Product Workflows
 
-### Prerequisites
+| Module | Key Capabilities |
+| :--- | :--- |
+| **Automated Lead Discovery** | Targeted directory crawling (Google Maps, business libraries), structured field extraction, and automated deduplication. |
+| **Prospect & Account CRM** | Lead qualification pipelines, outlet segmentation, interaction logs, and customer lifecycle history. |
+| **Order & Carton Management** | Rapid order creation, stock allocation, fulfillment status transitions, and delivery scheduling. |
+| **Payments & Receivables** | Multi-tranche payment logging, real-time balance tracking, and outstanding debt visibility. |
+| **Delivery & Route Planning** | Territory-grouped dispatch planning optimized for commercial distribution hubs. |
+| **WhatsApp Operations** | Templated, consent-driven operational messaging for order updates, payment reminders, and restock follow-ups. |
 
-- Node.js compatible with the project
-- pnpm
-- PostgreSQL
-- Chromium/Playwright browser dependencies where browser automation is used
+---
 
-### Setup
+## Architecture & Data Flow
 
-```bash
-git clone https://github.com/Michealtimi/drink-distribution.git
-cd drink-distribution
-pnpm install
-cp .env.example .env
-npx prisma generate
-npx prisma db push
-pnpm dev
-```
-
-Set the required environment variables in `.env` before running the application. Keep database credentials, session data, API keys, and scheduled-job secrets out of version control.
-
-## Before deploying
-
-Review authentication and authorization on every API route, ensure scheduled jobs fail closed when their secret is absent, apply rate limits to sensitive endpoints, and validate all external input. Scraping and browser automation must respect target-site terms, privacy requirements, and applicable law. Protect WhatsApp session data and obtain appropriate consent before contacting customers.
-
-## Project status
-
-This repository demonstrates an operations workflow and its implementation. Review the current code, environment configuration, and security controls before using it with real customer or payment data.
+```text
+┌───────────────────────────┐      ┌──────────────────────────┐      ┌──────────────────────────┐
+│   Target Directories      │      │   Playwright Scraper     │      │   Validation & Storage   │
+│  (Google Maps, Business   │ ───▶ │  Headless Chromium       │ ───▶ │  Zod Schemas + Dedupe    │
+│   Listings & Libraries)   │      │  DOM Parsing & Paging    │      │  PostgreSQL + Prisma ORM │
+└───────────────────────────┘      └──────────────────────────┘      └────────────┬─────────────┘
+                                                                                  │
+┌───────────────────────────┐      ┌──────────────────────────┐                   │
+│   Automated Outreach      │      │   Operations Workspace   │                   │
+│  Scheduled Cron Jobs      │ ◀─── │  Next.js 14 App Router   │ ◀─────────────────┘
+│  WhatsApp Web Integration │      │  CRM, Orders & Ledger    │
+└───────────────────────────┘      └──────────────────────────┘
